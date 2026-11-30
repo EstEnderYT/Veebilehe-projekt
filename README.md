@@ -1,7 +1,7 @@
 # Veebilehe projekt
 Veebilehe projekt aine Sissejuhatus Erialasse jaoks.  
 
-## Projekti tutvustus
+## Projektitutvustus
 Autorid: Karl Matthias Kulo, Madis Markus Lokko
 
 Siin repositooriumis asuvad failid meie veebilehele ,,Täiesti originaalsed ja innovatiivsed mängud". See veebileht on kolmemänguline teek arkaadklassikutega Frogger, Space Invaders ja Pac-Man. Igal mängul on oma alamleht, kus saab mängida lihtsaid Pythonis programmeeritud koopiaid eelnimetatud mängudest. Lisaks sellele on kirjutatud iga mängu jaoks ka väike tutvustus/ajalooline taust.
