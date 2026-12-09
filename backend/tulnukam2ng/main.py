@@ -1,6 +1,7 @@
 import pygame
 from pygame.locals import *
 import random
+import asyncio
 
 #pygame init
 pygame.init()
@@ -256,64 +257,67 @@ player = Player()
 Sprites.add(player)
 AlienShoot = pygame.USEREVENT + 1
 pygame.time.set_timer(AlienShoot, random.randint(400,1200), loops=1)
-while True:
-    if GameGo:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-
-            elif event.type == KEYDOWN:
-                if event.key == K_SPACE:
-                    player.Shoot()
-
-            elif event.type == AlienShoot:
-                try:
-                    shooter = random.choice(Shooters)
-                    shooter.Shoot()
-
-                    AlienShoot = pygame.USEREVENT + 1
-                    pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
-                except IndexError:
-                    pass
-
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_LEFT]:
-            player.Move(-1)
-        if keys[pygame.K_RIGHT]:
-            player.Move(1)
-
-        Screen.fill((0, 0, 0))
-
-        Sprites.update()
-        Sprites.draw(Screen)
-        DrawLives(player)
-        PointCounter()
-        pygame.display.flip()
-
-        for alien in Aliens:
-            alien.BasicMove()
-
-        for bullet in Bullets:
-            if bullet in Sprites:
-                bullet.Move()
-                if bullet.direction == -1:
-                    bullet.Kill(Aliens)
-                elif bullet.direction == 1:
-                    player.GetHit(bullet)
-                bullet.Damage(Shields)
-
-    else:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                mouse = pygame.mouse.get_pos()
-                if playagainbtn[1].collidepoint(mouse):
-                    Start()
-                    Aliens, Shooters = BuildAttack("Base")
-                    Shields = BuildShields()
-                    player = Player()
-                    Sprites.add(player)
-                    AlienShoot = pygame.USEREVENT + 1
-                    pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
-
+async def main():
+    while True:
+        if GameGo:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+    
+                elif event.type == KEYDOWN:
+                    if event.key == K_SPACE:
+                        player.Shoot()
+    
+                elif event.type == AlienShoot:
+                    try:
+                        shooter = random.choice(Shooters)
+                        shooter.Shoot()
+    
+                        AlienShoot = pygame.USEREVENT + 1
+                        pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
+                    except IndexError:
+                        pass
+    
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_LEFT]:
+                player.Move(-1)
+            if keys[pygame.K_RIGHT]:
+                player.Move(1)
+    
+            Screen.fill((0, 0, 0))
+    
+            Sprites.update()
+            Sprites.draw(Screen)
+            DrawLives(player)
+            PointCounter()
+            pygame.display.flip()
+    
+            for alien in Aliens:
+                alien.BasicMove()
+    
+            for bullet in Bullets:
+                if bullet in Sprites:
+                    bullet.Move()
+                    if bullet.direction == -1:
+                        bullet.Kill(Aliens)
+                    elif bullet.direction == 1:
+                        player.GetHit(bullet)
+                    bullet.Damage(Shields)
+    
+        else:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    mouse = pygame.mouse.get_pos()
+                    if playagainbtn[1].collidepoint(mouse):
+                        Start()
+                        Aliens, Shooters = BuildAttack("Base")
+                        Shields = BuildShields()
+                        player = Player()
+                        Sprites.add(player)
+                        AlienShoot = pygame.USEREVENT + 1
+                        pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
+        await asyncio.sleep(0)
+asyncio.run(main())
+    
