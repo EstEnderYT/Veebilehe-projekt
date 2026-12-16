@@ -1,7 +1,7 @@
+import asyncio
 import pygame
 from pygame.locals import *
 import random
-import asyncio
 
 #pygame init
 pygame.init()
@@ -11,31 +11,39 @@ try:
     Font = pygame.font.SysFont(".\\RETROTECH.ttf", 30)
 except FileNotFoundError:
     Font = pygame.font.SysFont("monospace", 30)
+try:
+    with open("Scoreboard.txt", "r") as f:
+        lines = f.readlines()
+        lines.sort(reverse=True)
+        ScoreBoard = []
+        for l in lines:
+            l = l.replace("\n", "")
+            ScoreBoard.append(l)
+        print(ScoreBoard)
+except FileNotFoundError:
+    ScoreBoard = []
+
 
 #mängu algväärtused
 def Start():
-    global Wave, Points, GameMode, Sprites, Bullets, StartingLives, GameGo
+    global Wave, Points, GameMode, Sprites, Bullets, StartingLives, GameState
     Wave = 1
     Points = 0
     GameMode = "Base" #Base or Alternate
     Sprites = pygame.sprite.Group() #kõik spraidid
     Bullets = [] #kõik kuulid
     StartingLives = 3
-    GameGo = True
-Start()
+    GameState = True #True tulistab tulnukaid, False on vahepeal
+
 # tulnuka klass
 class Alien(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
-        self.hp = 1
         self.speed = 50
         self.dodge = 10
-        self.alive = True
-        self.damage = 1
         self.value = 10  # points
         self.anim = 0
         self.name = "alien"
-        print(Wave)
 
         self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
         self.rect = self.image.get_rect()  # pygame pic
@@ -43,16 +51,6 @@ class Alien(pygame.sprite.Sprite):
         self.dodgetime = pygame.time.get_ticks()
         self.movetime = pygame.time.get_ticks()
         self.direction = 1
-
-    '''def AltMove(self): #possible alternate gamemode
-        dodgetimer = pygame.time.get_ticks() - self.dodgetime
-        movetimer = pygame.time.get_ticks() - self.movetime
-        if dodgetimer >= 500:  # 500 ms
-            self.rect.x += random.choice([self.dodge, -(self.dodge)])
-            self.dodgetime = pygame.time.get_ticks()
-        if movetimer >= 1250:  # 1250 ms
-            self.rect.y += self.speed
-            self.movetime = pygame.time.get_ticks()'''
 
     def BasicMove(self):
         dodgetimer = pygame.time.get_ticks() - self.dodgetime
@@ -67,8 +65,6 @@ class Alien(pygame.sprite.Sprite):
             self.rect.y += self.speed
             self.direction = self.direction * (-1)
             self.movetime = pygame.time.get_ticks()
-
-
 
 class Shooter(Alien):  # tulistaja tulnukas
     def __init__(self):
@@ -90,12 +86,6 @@ class Invader(Shooter):  # palju punkte
         self.value = 50
         self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
         self.rect = self.image.get_rect()
-
-
-class Mothership(Alien):  # mingi suur punane asi mis oli
-    def __init__(self):
-        super().__init__()
-
 
 class Shield(pygame.sprite.Sprite):  # neli kilpi ees
     def __init__(self):
@@ -141,9 +131,10 @@ class Bullet(pygame.sprite.Sprite):
                     alien.kill()
                     self.kill()
                     global Points
-                    Points += alien.value
+                    Points += alien.value*Wave
                     if alien in Shooters:
                         Shooters.remove(alien)
+                    Aliens.remove(alien)
                     break
     def Damage(self, shields):
         for shield in shields:
@@ -200,17 +191,43 @@ buttonrect = button.get_rect()
 buttonrect.x = 420
 buttonrect.y = 250
 playagainbtn = (button, buttonrect)
+
+def FirstScreen():
+    global GameState, playagainbtn
+    GameState = False
+    Screen.fill((0,0,0))
+    Screen.blit(Font.render("SPACE INVADERS", 1, (0,255,0)), (420,140))
+    Screen.blit(playagainbtn[0], playagainbtn[1])
+    Screen.blit(Font.render("      Play      ", 1, (0, 0, 0)), (460,266))
+    pygame.display.flip()
+
 def EndGame():
-    global GameGo, playagainbtn
-    GameGo = False
+    global GameState, playagainbtn
+    GameState = False
     Screen.fill((0,0,0))
     for sprite in Sprites:
         sprite.kill()
+
+    p = str(Points)
+    while len(p) <= 6:
+        p = "0"+p
+    ScoreBoard.append(p)
+    ScoreBoard.sort(reverse=True)
+    print(ScoreBoard)
+    with open("Scoreboard.txt", "w") as f:
+        for l in ScoreBoard:
+            f.write(l+"\n")
 
     Screen.blit(Font.render("Game Over!", 1, (0,255,0)), (450,170))
     PointCounter((450,200))
     Screen.blit(playagainbtn[0], playagainbtn[1])
     Screen.blit((Font.render("Play again", 1, (0,0,0))), (460,266))
+
+    Screen.blit(Font.render("High Scores", 1, (0,255,0)), (450, 310))
+    i = 0
+    for l in ScoreBoard[:5]:
+        Screen.blit(Font.render(l, 1, (0,255,0)), (455, 330+(i*20)))
+        i+=1
     pygame.display.flip()
 
 def PointCounter(loc=(0,0)):
@@ -251,15 +268,10 @@ def DrawLives(player):
         img = pygame.transform.smoothscale(img, (40, 25))
         Screen.blit(img, (955-(l*45),5))
 
-Aliens, Shooters = BuildAttack("Base")
-Shields = BuildShields()
-player = Player()
-Sprites.add(player)
-AlienShoot = pygame.USEREVENT + 1
-pygame.time.set_timer(AlienShoot, random.randint(400,1200), loops=1)
+FirstScreen()
 async def main():
     while True:
-        if GameGo:
+        if GameState:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
@@ -274,7 +286,7 @@ async def main():
                         shooter.Shoot()
     
                         AlienShoot = pygame.USEREVENT + 1
-                        pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
+                        pygame.time.set_timer(AlienShoot, random.randint(1000, 4000), loops=1)
                     except IndexError:
                         pass
     
@@ -283,6 +295,12 @@ async def main():
                 player.Move(-1)
             if keys[pygame.K_RIGHT]:
                 player.Move(1)
+    
+            if not Aliens:
+                Wave += 1
+                Points += 10000
+                Aliens, Shooters = BuildAttack("Base")
+    
     
             Screen.fill((0, 0, 0))
     
@@ -294,6 +312,16 @@ async def main():
     
             for alien in Aliens:
                 alien.BasicMove()
+                for shield in Shields:
+                    if shield.rect.colliderect(alien.rect):
+                        Screen.fill((255, 0, 0))
+                        Sprites.update()
+                        Sprites.draw(Screen)
+                        player.hp = 0
+                        DrawLives(player)
+                        pygame.display.flip()
+                        pygame.time.wait(1000)
+                        EndGame()
     
             for bullet in Bullets:
                 if bullet in Sprites:
@@ -317,7 +345,8 @@ async def main():
                         player = Player()
                         Sprites.add(player)
                         AlienShoot = pygame.USEREVENT + 1
-                        pygame.time.set_timer(AlienShoot, random.randint(400, 1200), loops=1)
+                        pygame.time.set_timer(AlienShoot, random.randint(1000, 4000), loops=1)
+
         await asyncio.sleep(0)
 asyncio.run(main())
     
