@@ -5,6 +5,7 @@ import random
 
 #pygame init
 pygame.init()
+AlienShoot = pygame.USEREVENT + 1
 Screen = pygame.display.set_mode((1000,700))
 pygame.display.set_caption("Space Invaders")
 try:
@@ -45,7 +46,7 @@ class Alien(pygame.sprite.Sprite):
         self.anim = 0
         self.name = "alien"
 
-        self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
+        self.image = pygame.image.load(f".\\backend\\tulnukam2ng\\sprites\\{self.name}{self.anim}.png")
         self.rect = self.image.get_rect()  # pygame pic
 
         self.dodgetime = pygame.time.get_ticks()
@@ -60,7 +61,7 @@ class Alien(pygame.sprite.Sprite):
             self.dodgetime = pygame.time.get_ticks()
 
             self.anim = int(not bool(self.anim))
-            self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
+            self.image = pygame.image.load(f".\\backend\\tulnukam2ng\\sprites\\{self.name}{self.anim}.png")
         if advancetimer >= 19600: # 20 s - 1 move
             self.rect.y += self.speed
             self.direction = self.direction * (-1)
@@ -71,7 +72,7 @@ class Shooter(Alien):  # tulistaja tulnukas
         super().__init__()
         self.name = "shooter"
         self.value = 20
-        self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
+        self.image = pygame.image.load(f".\\backend\\tulnukam2ng\\sprites\\{self.name}{self.anim}.png")
         self.rect = self.image.get_rect()
 
     def Shoot(self):
@@ -84,7 +85,7 @@ class Invader(Shooter):  # palju punkte
         super().__init__()
         self.name = "invader"
         self.value = 50
-        self.image = pygame.image.load(f".\\sprites\\{self.name}{self.anim}.png")
+        self.image = pygame.image.load(f".\\backend\\tulnukam2ng\\sprites\\{self.name}{self.anim}.png")
         self.rect = self.image.get_rect()
 
 class Shield(pygame.sprite.Sprite):  # neli kilpi ees
@@ -94,7 +95,7 @@ class Shield(pygame.sprite.Sprite):  # neli kilpi ees
 
         self.stage = []
         for s in range(0,10):
-            image = pygame.image.load(f".\\sprites\\shield{s}.png")
+            image = pygame.image.load(f".\\backend\\tulnukam2ng\\sprites\\shield{s}.png")
             self.stage.append(image)
         self.stage.reverse()
 
@@ -130,7 +131,7 @@ class Bullet(pygame.sprite.Sprite):
                 if self.rect.colliderect(alien.rect):
                     alien.kill()
                     self.kill()
-                    global Points
+                    global Points, Aliens, Shooters
                     Points += alien.value*Wave
                     if alien in Shooters:
                         Shooters.remove(alien)
@@ -152,7 +153,7 @@ class Player(pygame.sprite.Sprite):  # mängija info
         self.reload = 300
         self.reloadtime = pygame.time.get_ticks()
 
-        self.image = pygame.image.load(".\\sprites\\player.png")
+        self.image = pygame.image.load(".\\backend\\tulnukam2ng\\sprites\\player.png")
         self.rect = self.image.get_rect()
         self.rect.y = 620
         self.rect.x = 460
@@ -270,11 +271,13 @@ def DrawLives(player):
 
 FirstScreen()
 async def main():
+    global AlienShoot, Wave, Points, Aliens, Shooters, Shields, player
     while True:
         if GameState:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
+                    return
     
                 elif event.type == KEYDOWN:
                     if event.key == K_SPACE:
@@ -285,7 +288,6 @@ async def main():
                         shooter = random.choice(Shooters)
                         shooter.Shoot()
     
-                        AlienShoot = pygame.USEREVENT + 1
                         pygame.time.set_timer(AlienShoot, random.randint(1000, 4000), loops=1)
                     except IndexError:
                         pass
@@ -336,6 +338,7 @@ async def main():
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
+                    return
                 elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     mouse = pygame.mouse.get_pos()
                     if playagainbtn[1].collidepoint(mouse):
@@ -344,9 +347,7 @@ async def main():
                         Shields = BuildShields()
                         player = Player()
                         Sprites.add(player)
-                        AlienShoot = pygame.USEREVENT + 1
                         pygame.time.set_timer(AlienShoot, random.randint(1000, 4000), loops=1)
 
         await asyncio.sleep(0)
 asyncio.run(main())
-    
