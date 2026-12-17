@@ -1,3 +1,7 @@
+#Tulnukamäng (Space Invadersi kloon) Tartu Ülikooli programmeerimise kursuse jaoks
+#Autor: Madis Markus Lokko
+#2026
+
 import asyncio
 import pygame
 from pygame.locals import *
