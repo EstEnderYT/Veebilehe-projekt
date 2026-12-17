@@ -179,19 +179,19 @@ class Näriline:
         if self.suund == 0:  # paremale
             tipp = (x + 15, y)
             p1, p2 = (x - 10, y - 10), (x - 10, y + 10)
-            k1, k2 = (x - 5, y - 10), (x - 5, y + 10)
+            k1, k2 = (x - 12, y - 10), (x - 12, y + 10)
         elif self.suund == 1:  # üles
             tipp = (x, y - 15)
             p1, p2 = (x - 10, y + 10), (x + 10, y + 10)
-            k1, k2 = (x - 10, y + 5), (x + 10, y + 5)
+            k1, k2 = (x - 10, y + 12), (x + 10, y + 12)
         elif self.suund == 2:  # vasakule
             tipp = (x - 15, y)
             p1, p2 = (x + 10, y - 10), (x + 10, y + 10)
-            k1, k2 = (x + 5, y - 10), (x + 5, y + 10)
+            k1, k2 = (x + 12, y - 10), (x + 12, y + 10)
         else:  # alla
             tipp = (x, y + 15)
             p1, p2 = (x - 10, y - 10), (x + 10, y - 10)
-            k1, k2 = (x - 10, y - 5), (x + 10, y - 5)
+            k1, k2 = (x - 10, y - 12), (x + 10, y - 12)
 
         if (not loits and not self.surnud) or (söödudNärilised[self.id] and loits and not self.surnud):
             pygame.draw.circle(aken, värv, k1, 5)
