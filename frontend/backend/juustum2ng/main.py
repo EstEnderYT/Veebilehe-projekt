@@ -299,7 +299,7 @@ def joonistaMuu():
 
     global aken, font, skoor, loits, elud
 
-    skooritekst = font.render(f'Skoor: {skoor}', True, 'white')
+    skooritekst = font.render(f'Skoor: {skoor}', False, 'white')
     aken.blit(skooritekst, (10, 600))
 
     if loits:
